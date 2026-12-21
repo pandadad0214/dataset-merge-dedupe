@@ -4,6 +4,7 @@
 
 - **Run on Apify Store:** [apify.com/pandadad0214/dataset-merge-dedupe](https://apify.com/pandadad0214/dataset-merge-dedupe) — **$0.0001 per clean row** ($0.10 per 1,000 rows, plus $0.00005 Actor start; free first 5s)
 - **Download ready-to-use CLI package:** [GitHub Release v1.0.0](https://github.com/pandadad0214/dataset-merge-dedupe/releases/tag/v1.0.0)
+- **Try it free in your browser (no signup):** [CSV & JSON Dataset Merge, Dedupe & Clean](https://pandafederation.com/tools/dataset-merge-dedupe/)
 
 ---
 
