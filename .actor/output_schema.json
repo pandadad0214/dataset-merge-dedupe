@@ -1,0 +1,27 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Dataset Merge, Dedupe & Clean output",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Clean deduplicated dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run summary (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY",
+      "description": "Counts (totalInputRows, uniqueOutputRows, duplicatesRemoved, emptyRowsDropped), sourcesProcessed, fieldsDetected, and agent-friendly takeaway."
+    },
+    "csv": {
+      "type": "string",
+      "title": "Clean dataset (CSV)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/CLEAN_CSV"
+    },
+    "json": {
+      "type": "string",
+      "title": "Clean dataset (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/CLEAN_JSON"
+    }
+  }
+}

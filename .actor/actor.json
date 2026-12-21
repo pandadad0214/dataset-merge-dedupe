@@ -1,0 +1,22 @@
+{
+  "actorSpecification": 1,
+  "name": "dataset-merge-dedupe",
+  "title": "Dataset Merge, Dedupe & Clean — Apify, JSON, JSONL & CSV",
+  "description": "Merge multiple Apify Datasets, JSON/JSONL/CSV URLs, or inline JSON items into one clean deduplicated dataset. Normalize emails, URLs, domains, and phones; dedupe on nested dot-paths or full-record hash; merge missing fields from duplicates with keepFirst, keepLast, or mergeNonEmpty.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json",
+    "keyValueStore": "./key_value_store_schema.json"
+  },
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 4096,
+  "defaultMemoryMbytes": 512
+}

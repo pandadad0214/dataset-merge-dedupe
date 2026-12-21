@@ -1,0 +1,135 @@
+{
+  "title": "Dataset Merge, Dedupe & Clean input",
+  "description": "Combine one or more Apify Datasets, public JSON/JSONL/CSV URLs, or inline JSON items. Leave all three empty to run a built-in 6-row demo.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "datasetIds": {
+      "title": "Apify Dataset IDs",
+      "type": "array",
+      "description": "List of Apify Dataset IDs (or username~dataset-name) to fetch and merge in order.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "prefill": []
+    },
+    "dataUrls": {
+      "title": "Public JSON / JSONL / CSV URLs",
+      "type": "array",
+      "description": "List of public http(s) URLs returning JSON arrays, JSONL/NDJSON, or CSV files.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "prefill": []
+    },
+    "inlineItems": {
+      "title": "Inline JSON items",
+      "type": "array",
+      "description": "Optional array of JSON objects passed directly in input (ideal for AI agents, MCP calls, and quick tests).",
+      "editor": "json",
+      "default": []
+    },
+    "dedupeFields": {
+      "title": "Deduplicate on fields (dot-paths supported)",
+      "type": "array",
+      "description": "Field names or nested dot-paths (e.g. ['email'], ['website', 'company'], ['contact.email']). Leave empty for full-record canonical hash deduplication.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "prefill": [
+        "email"
+      ]
+    },
+    "normalize": {
+      "title": "Normalization options",
+      "type": "object",
+      "description": "Normalize key values before comparing for duplicates (original output values are preserved).",
+      "editor": "json",
+      "default": {
+        "lowercase": true,
+        "trim": true,
+        "stripUrlParams": true,
+        "normalizeDomain": true,
+        "normalizeEmail": true,
+        "normalizePhone": true
+      },
+      "prefill": {
+        "lowercase": true,
+        "trim": true,
+        "stripUrlParams": true,
+        "normalizeDomain": true,
+        "normalizeEmail": true,
+        "normalizePhone": true
+      }
+    },
+    "conflictStrategy": {
+      "title": "Duplicate conflict strategy",
+      "type": "string",
+      "description": "How to handle duplicate rows: keepFirst keeps the first seen, keepLast replaces with the latest, mergeNonEmpty fills missing/empty fields from duplicates.",
+      "editor": "select",
+      "enum": [
+        "keepFirst",
+        "keepLast",
+        "mergeNonEmpty"
+      ],
+      "enumTitles": [
+        "Keep first seen (keepFirst)",
+        "Keep last seen (keepLast)",
+        "Merge non-empty fields (mergeNonEmpty)"
+      ],
+      "default": "keepFirst"
+    },
+    "renameFields": {
+      "title": "Rename fields (applied before deduplication)",
+      "type": "object",
+      "description": "Optional mapping of old top-level field names to new names (e.g. {'Email Address': 'email'}). Applied before deduping so mismatched schemas align.",
+      "editor": "json",
+      "default": {}
+    },
+    "keepFields": {
+      "title": "Keep only these fields",
+      "type": "array",
+      "description": "Optional list of top-level fields to keep in the final output (leave empty to keep all fields).",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "dropFields": {
+      "title": "Drop these fields",
+      "type": "array",
+      "description": "Optional list of top-level fields to remove from the final output.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "dropEmptyRows": {
+      "title": "Drop empty rows",
+      "type": "boolean",
+      "description": "Drop rows where all values are null, empty strings, empty lists, or empty objects.",
+      "default": true
+    },
+    "addSourceTag": {
+      "title": "Add _source tag",
+      "type": "boolean",
+      "description": "Attach a _source field indicating which dataset ID, URL, or inline input each row came from.",
+      "default": false
+    },
+    "maxOutputRows": {
+      "title": "Max output rows (0 = unlimited)",
+      "type": "integer",
+      "description": "Optional cap on the number of unique rows pushed to the output dataset. Use 0 for unlimited.",
+      "minimum": 0,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "_source": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Source identifier when addSourceTag is enabled."
+      }
+    }
+  },
+  "views": {}
+}

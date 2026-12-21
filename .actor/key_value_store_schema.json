@@ -1,0 +1,20 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Dataset Merge, Dedupe & Clean files",
+  "description": "Run summary plus CSV and JSON exports of the deduplicated dataset.",
+  "collections": {
+    "summary": {
+      "title": "Run summary",
+      "key": "SUMMARY",
+      "description": "totalInputRows, uniqueOutputRows, duplicatesRemoved, emptyRowsDropped, sourcesProcessed, fieldsDetected, and takeaway."
+    },
+    "csv": {
+      "title": "Clean dataset (CSV)",
+      "key": "CLEAN_CSV"
+    },
+    "json": {
+      "title": "Clean dataset (JSON)",
+      "key": "CLEAN_JSON"
+    }
+  }
+}
