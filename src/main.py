@@ -5,6 +5,53 @@ import json
 from typing import Any
 
 import httpx
+
+import asyncio as _retry_asyncio
+import email.utils as _retry_email_utils
+import random as _retry_random
+from datetime import datetime as _retry_dt, timezone as _retry_tz
+
+_RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+
+def _retry_delay(resp: httpx.Response | None, attempt: int) -> float:
+    if resp is not None:
+        ra = resp.headers.get("Retry-After")
+        if ra:
+            ra = ra.strip()
+            if ra.isdigit():
+                return min(float(ra), 30.0)
+            try:
+                dt = _retry_email_utils.parsedate_to_datetime(ra)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=_retry_tz.utc)
+                return max(0.5, min((dt - _retry_dt.now(_retry_tz.utc)).total_seconds(), 30.0))
+            except Exception:
+                pass
+    return min(30.0, (1.5 * (2 ** attempt)) * _retry_random.uniform(0.8, 1.3))
+
+
+class _RetryingTransport(httpx.AsyncBaseTransport):
+    def __init__(self, retries: int = 3):
+        self._inner = httpx.AsyncHTTPTransport()
+        self._retries = retries
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        last_exc = None
+        for attempt in range(self._retries + 1):
+            try:
+                resp = await self._inner.handle_async_request(request)
+                if resp.status_code not in _RETRY_STATUSES or attempt >= self._retries:
+                    return resp
+                delay = _retry_delay(resp, attempt)
+                await resp.aclose()
+                await _retry_asyncio.sleep(delay)
+            except httpx.TransportError as exc:
+                last_exc = exc
+                if attempt >= self._retries:
+                    raise
+                await _retry_asyncio.sleep(_retry_delay(None, attempt))
+        raise last_exc
 from apify import Actor
 
 from .engine import DEFAULT_NORMALIZE, merge_and_dedupe
@@ -94,7 +141,8 @@ async def main() -> None:
         data_urls = [str(x).strip() for x in (inp.get("dataUrls") or []) if x and str(x).strip()]
         inline_items = inp.get("inlineItems") or []
         if not isinstance(inline_items, list):
-            raise ValueError("inlineItems must be an array of JSON objects.")
+            await Actor.fail(status_message="Invalid input: inlineItems must be an array of JSON objects. Nothing was charged.")
+            return
 
         demo_mode = False
         if not dataset_ids and not data_urls and not inline_items:
@@ -118,7 +166,13 @@ async def main() -> None:
         drop_fields = inp.get("dropFields") or []
         drop_empty_rows = inp.get("dropEmptyRows", True)
         add_source_tag = bool(inp.get("addSourceTag", False))
-        max_output_rows = int(inp.get("maxOutputRows") or 0)
+        try:
+            max_output_rows = int(inp.get("maxOutputRows") or 0)
+            if max_output_rows < 0:
+                raise ValueError("maxOutputRows must be >= 0")
+        except (ValueError, TypeError) as exc:
+            await Actor.fail(status_message=f"Invalid input: {exc}. Nothing was charged.")
+            return
 
         sourced_rows: list[tuple[str, dict[str, Any]]] = []
         sources_processed: list[dict[str, Any]] = []
@@ -137,7 +191,7 @@ async def main() -> None:
 
         # 2. Public URLs
         if data_urls:
-            async with httpx.AsyncClient(
+            async with httpx.AsyncClient(transport=_RetryingTransport(), 
                 timeout=30.0,
                 headers={"User-Agent": "PandaFederation-DatasetDedupe/1.0 (+https://pandafederation.com)"},
             ) as http:
