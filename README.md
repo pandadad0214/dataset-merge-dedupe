@@ -121,3 +121,7 @@ python3 -m unittest discover -s tests -v
 ## License
 
 MIT — built by [Panda Federation](https://pandafederation.com).
+
+## Rate limits and error handling
+
+- HTTP dataset/URL fetches automatically retry transient `429`, `500`, `502`, `503`, and `504` responses, honoring `Retry-After` headers before applying jittered exponential backoff.
