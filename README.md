@@ -36,7 +36,7 @@ Open [Dataset Merge, Dedupe & Clean on Apify](https://apify.com/pandadad0214/dat
 }
 ```
 
-### 2. Use from AI Agents & MCP (Claude, Cursor, Copilot)
+### 2. For AI agents & MCP (Claude, Cursor, Copilot)
 
 Add the Apify MCP server (`https://mcp.apify.com`) with `Pandadad0214/dataset-merge-dedupe`, or pass `inlineItems` directly in a single tool call:
 
@@ -89,6 +89,35 @@ dataset-dedupe leads_jan.csv leads_feb.json -f email,website -s mergeNonEmpty --
 - **Rich outputs:** Clean rows in the default Apify Dataset, one-click `CLEAN_CSV` and `CLEAN_JSON` exports, and a structured `SUMMARY` record in the Key-Value Store (`totalInputRows`, `uniqueOutputRows`, `duplicatesRemoved`, `emptyRowsDropped`, `sourcesProcessed`, `fieldsDetected`, `takeaway`).
 
 ---
+
+## Task examples
+
+Set a maximum charge for each run before starting a larger job.
+
+### Deduplicate a prospect list by email
+
+```json
+{
+  "inlineItems": [
+    {
+      "email": "a@example.com",
+      "name": "A"
+    },
+    {
+      "email": "A@example.com",
+      "name": "A"
+    },
+    {
+      "email": "b@example.com",
+      "name": "B"
+    }
+  ],
+  "dedupeFields": [
+    "email"
+  ],
+  "maxOutputRows": 10
+}
+```
 
 ## Pricing (Apify Store)
 
