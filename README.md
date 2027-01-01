@@ -1,5 +1,7 @@
 # Dataset Merge, Dedupe & Clean
 
+**Free demo:** blank input runs a free demo of up to 5 rows. Demo rows carry `demo: true` and have no per-result charge; the small Apify Actor-start fee can still apply. Enter your own input to run for real.
+
 **Merge multiple Apify Datasets, public JSON/JSONL/CSV URLs, or inline JSON arrays into one clean, deduplicated dataset — with smart email/URL/domain/phone normalization and non-empty field merging.**
 
 > **What it is not:** not a cloud upload service or relational database — it merges, normalizes, and deduplicates CSV/JSON/JSONL datasets. **Try it free in your browser (zero uploads):** [pandafederation.com/tools/dataset-merge-dedupe/](https://pandafederation.com/tools/dataset-merge-dedupe/). **Pricing:** free browser tool & MIT CLI; [Apify Actor](https://apify.com/pandadad0214/dataset-merge-dedupe) is $0.0001/cleaned row (+ $0.00005 start).

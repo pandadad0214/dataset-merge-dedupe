@@ -152,6 +152,7 @@ async def main() -> None:
                 "No datasetIds, dataUrls, or inlineItems provided — running built-in 6-row demo "
                 "with dedupeFields=['email'] and conflictStrategy='mergeNonEmpty'."
             )
+            Actor.log.warning("Free demo: up to 5 sample rows, no per-result charge (the small Apify Actor-start fee can still apply). To run for real, enter your own input and start again.")
 
         dedupe_fields = inp.get("dedupeFields")
         if demo_mode and not dedupe_fields:
@@ -227,6 +228,10 @@ async def main() -> None:
             max_output_rows=max_output_rows,
         )
 
+        if demo_mode:
+            res.rows = res.rows[:5]  # blank-input demo is capped at 5 rows
+            for row in res.rows:
+                row['demo'] = True
         # Push cleaned rows to default dataset, charging per clean row
         pushed = 0
         batch_size = 500
@@ -240,7 +245,11 @@ async def main() -> None:
                 }
                 for row in raw_batch
             ]
-            charge_res = await Actor.push_data(batch, charged_event_name=EVENT_NAME)
+            if demo_mode:
+                await Actor.push_data(batch)  # free demo: no per-row charge
+                charge_res = None
+            else:
+                charge_res = await Actor.push_data(batch, charged_event_name=EVENT_NAME)
             if charge_res is not None and getattr(charge_res, "event_charge_limit_reached", False):
                 charged = getattr(charge_res, "charged_count", len(batch))
                 pushed += charged
